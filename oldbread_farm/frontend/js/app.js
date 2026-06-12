@@ -18,7 +18,7 @@ class App {
   constructor(scene) {
     this.scene = scene;
     this.currentUser = null;
-    this.soundEnabled = true;
+    this.soundEnabled = false;
     this.panels = { messages: true, bulletin: false };
 
     this.elements = {
@@ -497,18 +497,11 @@ class App {
   toggleSound() {
     this.soundEnabled = !this.soundEnabled;
     document.getElementById('btn-sound').textContent = this.soundEnabled ? '🔊' : '🔇';
-
-    const bgm = document.getElementById('bgm');
-    if (!this.soundEnabled) {
-      bgm.pause();
-    } else {
-      this._playBGM();
-    }
+    if (this.soundEnabled) this._playBGM();
   }
 
   _playBGM() {
-    const bgm = document.getElementById('bgm');
-    bgm.volume = 0.3;
+    if (!this.soundEnabled) return;
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
 
     const playNote = (freq, start, dur, gainVal = 0.05, type = 'sine') => {
@@ -533,7 +526,9 @@ class App {
       playNote(freq, startTime + i * 0.5, 0.4, 0.04);
     });
 
-    setTimeout(() => this._playBGM(), melody.length * 500);
+    setTimeout(() => {
+      if (this.soundEnabled) this._playBGM();
+    }, melody.length * 500);
   }
 
   toggleWeather() {

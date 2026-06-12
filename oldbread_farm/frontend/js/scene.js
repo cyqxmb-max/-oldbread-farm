@@ -202,6 +202,363 @@ class FarmScene {
     }
   }
 
+  createOrchard() {
+    const orchard = new THREE.Group();
+    orchard.position.set(-30, 0, -10);
+
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(9, 32),
+      new THREE.MeshStandardMaterial({ color: 0x8BC34A, roughness: 0.9 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = 0.012;
+    ground.receiveShadow = true;
+    orchard.add(ground);
+
+    const fruitTypes = [
+      { name: '苹果', color: 0xE53935, leaf: 0x3F8F3F },
+      { name: '橙子', color: 0xFF9800, leaf: 0x388E3C },
+      { name: '柠檬', color: 0xFDD835, leaf: 0x66BB6A },
+      { name: '樱桃', color: 0xC62828, leaf: 0x2E7D32 },
+    ];
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x795548, roughness: 0.8 });
+
+    for (let i = 0; i < 16; i++) {
+      const row = Math.floor(i / 4);
+      const col = i % 4;
+      const fruit = fruitTypes[row];
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.4, 8), trunkMat);
+      trunk.position.y = 0.7;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      const leaves = new THREE.Mesh(
+        new THREE.SphereGeometry(0.75, 14, 12),
+        new THREE.MeshStandardMaterial({ color: fruit.leaf, roughness: 0.65 })
+      );
+      leaves.position.y = 1.65;
+      leaves.scale.set(1.05, 0.85, 1.05);
+      leaves.castShadow = true;
+      tree.add(leaves);
+
+      for (let j = 0; j < 6; j++) {
+        const angle = (j / 6) * Math.PI * 2 + row * 0.35;
+        const radius = 0.35 + (j % 2) * 0.18;
+        const fruitMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.08, 8, 8),
+          new THREE.MeshStandardMaterial({ color: fruit.color, roughness: 0.4 })
+        );
+        fruitMesh.position.set(Math.cos(angle) * radius, 1.55 + (j % 3) * 0.15, Math.sin(angle) * radius);
+        tree.add(fruitMesh);
+      }
+
+      tree.position.set(-4.5 + col * 3, 0, -4.5 + row * 3);
+      tree.userData = { type: 'orchardTree', treeId: i + 1, treeType: fruit.name };
+      orchard.add(tree);
+      this.interactables.push(tree);
+    }
+
+    this._addSimpleSign(orchard, '果园', -7.5, 0, 7.5);
+    this.scene.add(orchard);
+  }
+
+  createZoo() {
+    const zoo = new THREE.Group();
+    zoo.position.set(35, 0, -18);
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(10, 32),
+      new THREE.MeshStandardMaterial({ color: 0xD7C38A, roughness: 0.9 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = 0.012;
+    ground.receiveShadow = true;
+    zoo.add(ground);
+
+    const fenceMat = new THREE.MeshStandardMaterial({ color: 0x6D4C41, roughness: 0.7 });
+    for (let i = 0; i < 24; i++) {
+      const angle = (i / 24) * Math.PI * 2;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 1.2, 6), fenceMat);
+      post.position.set(Math.cos(angle) * 10, 0.6, Math.sin(angle) * 10);
+      post.castShadow = true;
+      zoo.add(post);
+    }
+
+    const animalMats = [
+      new THREE.MeshStandardMaterial({ color: 0xF5F5F5, roughness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: 0x8D6E63, roughness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: 0xFFC107, roughness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: 0xB0BEC5, roughness: 0.5 }),
+    ];
+    for (let i = 0; i < 12; i++) {
+      const animal = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), animalMats[i % animalMats.length]);
+      body.scale.set(1.25, 0.75, 0.9);
+      body.position.y = 0.45;
+      body.castShadow = true;
+      animal.add(body);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), animalMats[i % animalMats.length]);
+      head.position.set(0, 0.65, 0.42);
+      animal.add(head);
+      const angle = (i / 12) * Math.PI * 2;
+      animal.position.set(Math.cos(angle) * (3 + (i % 3)), 0, Math.sin(angle) * (3 + (i % 3)));
+      animal.rotation.y = angle + Math.PI / 2;
+      zoo.add(animal);
+    }
+
+    this._addSimpleSign(zoo, '动物乐园', -5, 0, -8.5);
+    this.scene.add(zoo);
+  }
+
+  createLake() {
+    const lake = new THREE.Group();
+    lake.position.set(-10, 0, -25);
+    const water = new THREE.Mesh(
+      new THREE.CircleGeometry(5, 40),
+      new THREE.MeshStandardMaterial({ color: 0x4A90D9, roughness: 0.25, metalness: 0.2, transparent: true, opacity: 0.82 })
+    );
+    water.rotation.x = -Math.PI / 2;
+    water.position.y = 0.025;
+    lake.add(water);
+
+    const shore = new THREE.Mesh(
+      new THREE.RingGeometry(5, 5.5, 40),
+      new THREE.MeshStandardMaterial({ color: 0xC4A882, roughness: 0.85 })
+    );
+    shore.rotation.x = -Math.PI / 2;
+    shore.position.y = 0.015;
+    lake.add(shore);
+
+    for (let i = 0; i < 3; i++) {
+      const swan = new THREE.Group();
+      const white = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.35 });
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), white);
+      body.scale.set(1, 0.55, 1.45);
+      body.position.y = 0.12;
+      swan.add(body);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.42, 8), white);
+      neck.position.set(0, 0.32, 0.25);
+      neck.rotation.x = -0.55;
+      swan.add(neck);
+      const angle = (i / 3) * Math.PI * 2;
+      swan.position.set(Math.cos(angle) * 2.5, 0.04, Math.sin(angle) * 2.2);
+      swan.rotation.y = angle;
+      lake.add(swan);
+    }
+
+    this._addSimpleSign(lake, '星光湖', 5.5, 0, 3.5);
+    this.scene.add(lake);
+  }
+
+  createWindmill() {
+    const windmill = new THREE.Group();
+    windmill.position.set(16, 0, -14);
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0xE8D5A3, roughness: 0.7 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0xB55335, roughness: 0.65 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.6, 4.2, 8), baseMat);
+    base.position.y = 2.1;
+    base.castShadow = true;
+    windmill.add(base);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.45, 1.1, 8), roofMat);
+    roof.position.y = 4.75;
+    roof.castShadow = true;
+    windmill.add(roof);
+
+    this.windmillBlades = new THREE.Group();
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0xFFF8E7, roughness: 0.45 });
+    for (let i = 0; i < 4; i++) {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.8, 0.08), bladeMat);
+      blade.position.y = 0.9;
+      blade.rotation.z = (i * Math.PI) / 2;
+      this.windmillBlades.add(blade);
+    }
+    this.windmillBlades.position.set(0, 3.35, 1.23);
+    windmill.add(this.windmillBlades);
+    this.scene.add(windmill);
+  }
+
+  createWishingWell() {
+    const well = new THREE.Group();
+    well.position.set(-3, 0, -3);
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9E9E9E, roughness: 0.8 });
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.9, 0.8, 18), stoneMat);
+    rim.position.y = 0.4;
+    rim.castShadow = true;
+    well.add(rim);
+    const water = new THREE.Mesh(
+      new THREE.CircleGeometry(0.62, 18),
+      new THREE.MeshStandardMaterial({ color: 0x5CAFE8, roughness: 0.25, transparent: true, opacity: 0.8 })
+    );
+    water.rotation.x = -Math.PI / 2;
+    water.position.y = 0.82;
+    well.add(water);
+    well.userData = { type: 'wishingWell' };
+    this.interactables.push(well);
+    this.scene.add(well);
+  }
+
+  createSwing() {
+    const swing = new THREE.Group();
+    swing.position.set(28, 0, 25);
+    const wood = new THREE.MeshStandardMaterial({ color: 0x795548, roughness: 0.7 });
+    const leaf = new THREE.MeshStandardMaterial({ color: 0x4CAF50, roughness: 0.6 });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 4, 8), wood);
+    trunk.position.y = 2;
+    trunk.castShadow = true;
+    swing.add(trunk);
+    const canopy = new THREE.Mesh(new THREE.SphereGeometry(1.6, 14, 12), leaf);
+    canopy.position.y = 4.1;
+    canopy.scale.set(1.1, 0.72, 1.1);
+    canopy.castShadow = true;
+    swing.add(canopy);
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.1, 0.1), wood);
+    topBar.position.y = 3.2;
+    swing.add(topBar);
+    [-0.42, 0.42].forEach((x) => {
+      const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.55, 6), new THREE.MeshStandardMaterial({ color: 0xD4A04A, roughness: 0.8 }));
+      rope.position.set(x, 2.35, 0);
+      swing.add(rope);
+    });
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.28), wood);
+    seat.position.y = 1.55;
+    swing.add(seat);
+    swing.userData = { type: 'swing' };
+    this.interactables.push(swing);
+    this.scene.add(swing);
+  }
+
+  createWheatField() {
+    const wheat = new THREE.Group();
+    wheat.position.set(8, 0, -22);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xD6A632, roughness: 0.8 });
+    for (let i = 0; i < 100; i++) {
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.7 + Math.random() * 0.4, 5), mat);
+      stalk.position.set((Math.random() - 0.5) * 10, 0.35, (Math.random() - 0.5) * 6);
+      stalk.rotation.z = (Math.random() - 0.5) * 0.18;
+      wheat.add(stalk);
+      this.wheatStalks.push(stalk);
+    }
+    this.scene.add(wheat);
+  }
+
+  createPaths() {
+    const pathMat = new THREE.MeshStandardMaterial({ color: 0xD4A04A, roughness: 0.9 });
+    const points = [
+      [0, 0, -30],
+      [-30, -10, 22],
+      [35, -18, 25],
+      [16, -14, 18],
+    ];
+    for (const [x, z, length] of points) {
+      const path = new THREE.Mesh(new THREE.PlaneGeometry(1.3, length), pathMat);
+      path.rotation.x = -Math.PI / 2;
+      path.position.set(x / 2, 0.018, z / 2);
+      path.rotation.z = Math.atan2(x, z);
+      path.receiveShadow = true;
+      this.scene.add(path);
+    }
+  }
+
+  createClouds() {
+    this.clouds = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.6, transparent: true, opacity: 0.85 });
+    for (let i = 0; i < 8; i++) {
+      const cloud = new THREE.Group();
+      for (let j = 0; j < 4; j++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.65 + Math.random() * 0.25, 10, 8), mat);
+        puff.position.set(j * 0.55, Math.random() * 0.25, (Math.random() - 0.5) * 0.4);
+        cloud.add(puff);
+      }
+      cloud.position.set(-35 + i * 10, 14 + Math.random() * 6, -20 + Math.random() * 40);
+      this.clouds.add(cloud);
+    }
+    this.scene.add(this.clouds);
+  }
+
+  createLamps() {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x5D4037, roughness: 0.6 });
+    for (const [x, z] of [[-6, -6], [6, -6], [-6, 6], [6, 6], [0, -12], [0, 12]]) {
+      const lamp = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 2.2, 8), mat);
+      pole.position.y = 1.1;
+      lamp.add(pole);
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 12, 8),
+        new THREE.MeshStandardMaterial({ color: 0xFFE082, emissive: 0xFFE082, emissiveIntensity: 0.6 })
+      );
+      bulb.position.y = 2.25;
+      lamp.add(bulb);
+      lamp.position.set(x, 0, z);
+      this.lamps.push(lamp);
+      this.scene.add(lamp);
+    }
+  }
+
+  createMoon() {
+    this.moonGroup = new THREE.Group();
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(1.1, 24, 16),
+      new THREE.MeshBasicMaterial({ color: 0xFFF6C4 })
+    );
+    moon.position.set(0, 0, 0);
+    this.moonGroup.add(moon);
+    this.moonGroup.position.set(-18, 24, -32);
+    this.moonGroup.visible = false;
+    this.scene.add(this.moonGroup);
+  }
+
+  setupInteraction() {
+    this.raycaster = new THREE.Raycaster();
+    this.pointer = new THREE.Vector2();
+    this.renderer.domElement.addEventListener('click', (event) => {
+      const rect = this.renderer.domElement.getBoundingClientRect();
+      this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const hits = this.raycaster.intersectObjects(this.interactables, true);
+      if (!hits.length) return;
+      let obj = hits[0].object;
+      while (obj && !obj.userData.type) obj = obj.parent;
+      if (obj && obj.userData.type && this.onInteract) {
+        this.onInteract(obj.userData.type, obj.userData);
+      }
+    });
+  }
+
+  _addSimpleSign(parent, label, x, y, z) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 96;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFF8E7';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#C17B4E';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(3, 3, canvas.width - 6, canvas.height - 6);
+    ctx.fillStyle = '#4A3728';
+    ctx.font = 'bold 32px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, canvas.width / 2, canvas.height / 2);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const sign = new THREE.Group();
+    const post = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.065, 1.8, 8),
+      new THREE.MeshStandardMaterial({ color: 0x8B6914, roughness: 0.65 })
+    );
+    post.position.y = 0.9;
+    sign.add(post);
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(1.25, 0.48, 0.05),
+      new THREE.MeshStandardMaterial({ map: texture, roughness: 0.5 })
+    );
+    board.position.y = 1.85;
+    sign.add(board);
+    sign.position.set(x, y, z);
+    parent.add(sign);
+  }
+
 addHouse(user, houseData) {
     if (this.houseMeshes.has(user.id)) return;
 
@@ -831,6 +1188,14 @@ addHouse(user, houseData) {
 
     if (this.centralStatue) {
       this.centralStatue.rotation.y += 0.003;
+    }
+
+    if (this.windmillBlades) {
+      this.windmillBlades.rotation.z += 0.018;
+    }
+
+    for (const stalk of this.wheatStalks) {
+      stalk.rotation.z += Math.sin(Date.now() * 0.002 + stalk.position.x) * 0.0004;
     }
 
     if (this.statueGlow) {

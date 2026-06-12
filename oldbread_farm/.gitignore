@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.py[cod]
+public_url.txt
+tunnel_url.txt
+*.log
+verification-*.png

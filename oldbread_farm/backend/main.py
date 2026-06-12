@@ -508,6 +508,25 @@ def get_backpack(
     return [{"id": i.id, "item_type": i.item_type, "item_name": i.item_name, "emoji": i.emoji, "quantity": i.quantity} for i in items]
 
 
+@app.post("/api/house/fence")
+def build_house_fence(
+    current_user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    house = db.query(House).filter(House.user_id == current_user.id).first()
+    if not house:
+        raise HTTPException(status_code=404, detail="房子不存在")
+    if house.has_fence:
+        return {"built": False, "gold": current_user.gold}
+    if current_user.gold < 100:
+        raise HTTPException(status_code=400, detail="金币不足，建造围栏需要100金币")
+
+    current_user.gold -= 100
+    house.has_fence = True
+    db.commit()
+    return {"built": True, "gold": current_user.gold}
+
+
 @app.get("/api/stats")
 def get_stats(db: Session = Depends(get_db)):
     total_users = db.query(func.count(User.id)).scalar()

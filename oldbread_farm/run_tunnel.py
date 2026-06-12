@@ -1,6 +1,10 @@
-import subprocess, re, time, sys
+from pathlib import Path
+import re
+import subprocess
+import time
 
-URL_FILE = r"C:\oldbread_farm\public_url.txt"
+ROOT = Path(__file__).resolve().parent
+URL_FILE = ROOT / "public_url.txt"
 
 while True:
     print("[Farm] Starting tunnel to localhost.run...", flush=True)
@@ -20,11 +24,11 @@ while True:
             m = re.search(r"(https://[^\s]+\.lhr\.life)", line)
             if m:
                 url = m.group(1)
-                with open(URL_FILE, "w") as f:
-                    f.write(url)
+                URL_FILE.write_text(url, encoding="utf-8")
                 print(f"\n{'='*60}", flush=True)
                 print(f"  >>> 公网地址: {url}", flush=True)
                 print(f"  >>> 分享这个链接给同学！", flush=True)
+                print(f"  >>> 地址已保存到: {URL_FILE}", flush=True)
                 print(f"  >>> 不要关闭此窗口！", flush=True)
                 print(f"{'='*60}\n", flush=True)
 

@@ -1,9 +1,10 @@
 import subprocess
 import re
 import time
-import sys
+from pathlib import Path
 
-OUTPUT_FILE = r"C:\Users\24307\Desktop\网站制作\tunnel_url.txt"
+ROOT = Path(__file__).resolve().parent
+OUTPUT_FILE = ROOT / "tunnel_url.txt"
 
 
 def main():
@@ -36,11 +37,11 @@ def main():
                     match = re.search(r"https://[^\s]+\.lhr\.life", line)
                     if match:
                         url = match.group(0)
-                        with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-                            f.write(url)
+                        OUTPUT_FILE.write_text(url, encoding="utf-8")
                         print(f"\n{'='*60}", flush=True)
                         print(f"  公网地址: {url}", flush=True)
                         print(f"  分享给同学即可访问！", flush=True)
+                        print(f"  地址已保存到: {OUTPUT_FILE}", flush=True)
                         print(f"{'='*60}\n", flush=True)
 
                 if url and time.time() - start_time > 30:

@@ -43,6 +43,7 @@ class HouseOut(BaseModel):
     glow_intensity: float
     pos_x: float
     pos_z: float
+    has_fence: bool
     created_at: Optional[datetime]
 
     class Config:
@@ -126,5 +127,4 @@ class UserUpdate(BaseModel):
     status_message: Optional[str] = None
     motto: Optional[str] = None
     gold: Optional[int] = None
-
 
